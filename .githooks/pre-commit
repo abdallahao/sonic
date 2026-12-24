@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if ! command -v gitleaks >/dev/null; then
+    echo "Gitleaks is required. See docs/sonic/release.md." >&2
+    exit 1
+fi
+python scripts/package.py --check-staged
+exec gitleaks git --pre-commit --staged --redact --no-banner

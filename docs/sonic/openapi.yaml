@@ -1,0 +1,2994 @@
+openapi: 3.0.3
+info:
+  title: Sonic API
+  version: 1.0.0
+  description: Flutter v1. Send JSON, use Bearer tokens for private routes, and keep decimal strings for money.
+    Sandbox payment paths require local/testing and PAYMENT_SANDBOX. No production provider is enabled by this
+    contract.
+servers:
+- url: /api/v1
+paths:
+  /register:
+    post:
+      operationId: RegisterStore
+      tags:
+      - Register
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name:
+                  type: string
+                  maxLength: 255
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+                email:
+                  type: string
+                  nullable: true
+                  format: email
+                password_confirmation:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+              required:
+              - full_name
+              - mobile_no
+              - password
+              - password_confirmation
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+  /login:
+    post:
+      operationId: AuthLogin
+      tags:
+      - Auth
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+                password:
+                  type: string
+                  format: password
+                device_name:
+                  type: string
+                  maxLength: 80
+              required:
+              - mobile_no
+              - password
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  token_type:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      type: string
+  /otp/resend:
+    post:
+      operationId: OtpResend
+      tags:
+      - Otp
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+              required:
+              - mobile_no
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /otp/verify:
+    post:
+      operationId: OtpVerify
+      tags:
+      - Otp
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+                code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+              required:
+              - mobile_no
+              - code
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /password/forgot:
+    post:
+      operationId: PasswordForgot
+      tags:
+      - Password
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+              required:
+              - mobile_no
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /password/reset:
+    post:
+      operationId: PasswordReset
+      tags:
+      - Password
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile_no:
+                  type: string
+                  pattern: ^\+?[0-9]{7,15}$
+                code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+                password_confirmation:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+              required:
+              - mobile_no
+              - code
+              - password
+              - password_confirmation
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /contact:
+    post:
+      operationId: ContactStore
+      tags:
+      - Contact
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  nullable: true
+                  format: email
+                  maxLength: 255
+                mobile_no:
+                  type: string
+                  nullable: true
+                  pattern: ^\+?[0-9]{7,15}$
+                content:
+                  type: string
+              required:
+              - content
+              anyOf:
+              - required:
+                - mobile_no
+              - required:
+                - email
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+  /categories:
+    get:
+      operationId: CategoryIndex
+        description: Returns public categories. Pass vendor_id to include that active store's private catalog categories. Pending public requests are excluded.
+      tags:
+      - Category
+      security: []
+      parameters:
+        - in: query
+          name: vendor_id
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: vendor_type
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+        '304':
+          description: Not modified
+  /vendors:
+    get:
+      operationId: VendorIndex
+      tags:
+      - Vendor
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: name
+        required: false
+        schema:
+          type: string
+          nullable: true
+          maxLength: 255
+      - in: query
+        name: lat
+        required: false
+        schema:
+          type: number
+          nullable: true
+          minimum: -90
+          maximum: 90
+      - in: query
+        name: lng
+        required: false
+        schema:
+          type: number
+          nullable: true
+          minimum: -180
+          maximum: 180
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 15
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      description: Supply lat and lng together to sort by distance.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vendor'
+        '304':
+          description: Not modified
+  /vendors/{vendor}:
+    get:
+      operationId: VendorShow
+      tags:
+      - Vendor
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: vendor
+        required: true
+        schema:
+          type: integer
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '304':
+          description: Not modified
+  /products:
+    get:
+      operationId: ProductIndex
+      tags:
+      - Product
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: name
+        required: false
+        schema:
+          type: string
+          nullable: true
+          maxLength: 255
+      - in: query
+        name: category_id
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: vendor_id
+        required: false
+        schema:
+          type: integer
+      - in: query
+        name: min_price
+        required: false
+        schema:
+          type: number
+          minimum: 0
+      - in: query
+        name: max_price
+        required: false
+        schema:
+          type: number
+          minimum: 0
+      - in: query
+        name: in_stock
+        required: false
+        schema:
+          type: boolean
+      - in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+          enum:
+          - newest
+          - price_asc
+          - price_desc
+          - name
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 15
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+        '304':
+          description: Not modified
+  /products/{product}:
+    get:
+      operationId: ProductShow
+      tags:
+      - Product
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: product
+        required: true
+        schema:
+          type: integer
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '304':
+          description: Not modified
+  /config:
+    get:
+      operationId: MobileConfig
+      tags:
+      - Mobile
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  currency:
+                    type: string
+                  minimum_version:
+                    type: string
+                    nullable: true
+                  maintenance:
+                    type: boolean
+                  locales:
+                    type: array
+                    items:
+                      type: string
+                  payment_enabled:
+                    type: boolean
+                  push_enabled:
+                    type: boolean
+  /home:
+    get:
+      operationId: MobileHome
+      tags:
+      - Mobile
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ads:
+                    type: array
+                    items:
+                      type: object
+                  products:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  vendors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vendor'
+        '304':
+          description: Not modified
+  /pages/{slug}:
+    get:
+      operationId: MobilePage
+      tags:
+      - Mobile
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slug:
+                    type: string
+                  text:
+                    type: string
+  /public/offers:
+    get:
+      operationId: OfferIndexPublic
+      tags:
+      - Offer
+      security: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: vendor_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Promotion'
+  /password/change:
+    post:
+      operationId: PasswordChange
+      tags:
+      - Password
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+              required:
+              - current_password
+              - password
+              - password_confirmation
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /logout:
+    post:
+      operationId: AuthLogout
+      tags:
+      - Auth
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /cart:
+    get:
+      operationId: CartShow
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+    delete:
+      operationId: CartClear
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /cart/items:
+    post:
+      operationId: CartStore
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                variation_id:
+                  type: integer
+                  minimum: 1
+                quantity:
+                  type: integer
+                  minimum: 1
+              required:
+              - variation_id
+              - quantity
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /cart/items/{item}:
+    patch:
+      operationId: CartUpdate
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: item
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 0
+              required:
+              - quantity
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+    delete:
+      operationId: CartDestroy
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: item
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /coupons:
+    get:
+      operationId: CouponIndex
+      tags:
+      - Coupon
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: vendor_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Promotion'
+  /coupons/validate:
+    post:
+      operationId: CouponValidate
+      tags:
+      - Coupon
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  maxLength: 255
+                address_book_id:
+                  type: integer
+                  minimum: 1
+              required:
+              - code
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  discount_cents:
+                    type: integer
+  /offers:
+    get:
+      operationId: OfferIndex
+      tags:
+      - Offer
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: vendor_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Promotion'
+  /checkout/quote:
+    post:
+      operationId: PricingQuote
+      tags:
+      - Pricing
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address_book_id:
+                  type: integer
+                  minimum: 1
+                coupon_code:
+                  type: string
+                  nullable: true
+                  maxLength: 255
+                offer_id:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+  /checkout:
+    post:
+      operationId: CheckoutStore
+      tags:
+      - Checkout
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      description: Provide Idempotency-Key or idempotency_key. Both must match if supplied. A replay returns
+        the same order with 200. Use at most one discount.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                address_book_id:
+                  type: integer
+                idempotency_key:
+                  type: string
+                coupon_code:
+                  type: string
+                  nullable: true
+                offer_id:
+                  type: integer
+                  nullable: true
+              required:
+              - address_book_id
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /driver/location:
+    patch:
+      operationId: DriverLocationUpdate
+      tags:
+      - DriverLocation
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      description: Requires the Driver role and a linked driver account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lat:
+                  type: number
+                lng:
+                  type: number
+                is_online:
+                  type: boolean
+              required:
+              - lat
+              - lng
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  driver_id:
+                    type: integer
+                  location:
+                    $ref: '#/components/schemas/Position'
+  /driver/requests:
+    get:
+      operationId: DriverOrderIndex
+      tags:
+      - DriverOrder
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+  /driver/requests/{order}/accept:
+    post:
+      operationId: DriverOrderAccept
+      tags:
+      - DriverOrder
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+  /driver/requests/{order}/reject:
+    post:
+      operationId: DriverOrderReject
+      tags:
+      - DriverOrder
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                  status:
+                    type: string
+  /driver/orders:
+    get:
+      operationId: DriverReportArchive
+      tags:
+      - DriverReport
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      type: object
+          headers:
+            X-Total:
+              schema:
+                type: integer
+            X-Last-Page:
+              schema:
+                type: integer
+  /driver/orders/{order}:
+    get:
+      operationId: DriverReportShow
+      tags:
+      - DriverReport
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+  /driver/reports:
+    get:
+      operationId: DriverReportReports
+      tags:
+      - DriverReport
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      description: Requires the Driver role and a linked driver account.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  day:
+                    type: integer
+                  month:
+                    type: integer
+                  year:
+                    type: integer
+  /orders/{order}/cancel:
+    post:
+      operationId: OrderCancel
+      tags:
+      - Order
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      description: Buyer only. Cancellation of an eligible pending order restores reservations exactly once.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders:
+    get:
+      operationId: OrderIndex
+      tags:
+      - Order
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          headers:
+            X-Total:
+              schema:
+                type: integer
+            X-Last-Page:
+              schema:
+                type: integer
+  /orders/{order}:
+    get:
+      operationId: OrderShow
+      tags:
+      - Order
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{order}/tracking:
+    get:
+      operationId: TrackingShow
+      tags:
+      - Tracking
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tracking'
+        '304':
+          description: Not modified
+  /orders/{order}/status:
+    patch:
+      operationId: OrderUpdateStatus
+      tags:
+      - Order
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  nullable: true
+                  maxLength: 255
+                code:
+                  type: string
+                  nullable: true
+                  maxLength: 255
+              anyOf:
+              - required:
+                - status
+              - required:
+                - code
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{order}/ratings:
+    post:
+      operationId: RatingStore
+      tags:
+      - Rating
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                feedback:
+                  type: string
+                  nullable: true
+              required:
+              - product_id
+              - rating
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  user_id:
+                    type: integer
+                  product_id:
+                    type: integer
+                  order_id:
+                    type: integer
+                  rating:
+                    type: integer
+                  feedback:
+                    type: string
+                    nullable: true
+  /orders/{order}/payment:
+    post:
+      operationId: PaymentStore
+      tags:
+      - Payment
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      description: Sandbox only. Never send card data.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                outcome:
+                  type: string
+                  enum:
+                  - success
+                  - failure
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                  transaction_reference:
+                    type: string
+                  confirmation_url:
+                    type: string
+  /orders/{order}/payment/confirm:
+    post:
+      operationId: PaymentConfirm
+      tags:
+      - Payment
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: integer
+      - in: query
+        name: reference
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: amount
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: expires
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: signature
+        required: true
+        schema:
+          type: string
+      description: Sandbox only. Never send card data. POST to the signed confirmation_url exactly as returned,
+        before expiration.
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+  /favorites:
+    get:
+      operationId: FavoriteIndex
+      tags:
+      - Favorite
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      type: object
+          headers:
+            X-Total:
+              schema:
+                type: integer
+            X-Last-Page:
+              schema:
+                type: integer
+  /favorites/{product}:
+    post:
+      operationId: FavoriteStore
+      tags:
+      - Favorite
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: product
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product_id:
+                    type: integer
+                  favorited:
+                    type: boolean
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  product_id:
+                    type: integer
+                  favorited:
+                    type: boolean
+    delete:
+      operationId: FavoriteDestroy
+      tags:
+      - Favorite
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: product
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+  /notifications:
+    get:
+      operationId: NotificationIndex
+      tags:
+      - Notification
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                  per_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+          headers:
+            X-Total:
+              schema:
+                type: integer
+            X-Last-Page:
+              schema:
+                type: integer
+  /notifications/{notification}/read:
+    patch:
+      operationId: NotificationMarkRead
+      tags:
+      - Notification
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: notification
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+  /profile:
+    get:
+      operationId: ProfileShow
+      tags:
+      - Profile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    patch:
+      operationId: ProfileUpdate
+      tags:
+      - Profile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name:
+                  type: string
+                first_name:
+                  type: string
+                  nullable: true
+                last_name:
+                  type: string
+                  nullable: true
+                address:
+                  type: string
+                  nullable: true
+                email:
+                  type: string
+                  nullable: true
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /sessions:
+    get:
+      operationId: MobileSessions
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        last_used_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        created_at:
+                          type: string
+                          format: date-time
+                        expires_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+  /sessions/{session}:
+    delete:
+      operationId: MobileRevoke
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: session
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+  /logout-all:
+    post:
+      operationId: MobileLogoutAll
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+  /devices:
+    post:
+      operationId: MobileDevice
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  minLength: 16
+                  maxLength: 4096
+                platform:
+                  type: string
+                  enum:
+                  - ios
+                  - android
+                  - web
+              required:
+              - token
+              - platform
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+    delete:
+      operationId: MobileRemoveDevice
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  maxLength: 4096
+              required:
+              - token
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+  /account:
+    delete:
+      operationId: MobileClose
+      tags:
+      - Mobile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      description: Buyer only. Soft closure is blocked for open orders. Revokes sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  format: password
+                confirm:
+                  type: boolean
+                  enum:
+                  - true
+              required:
+              - password
+              - confirm
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+  /cart/merge:
+    post:
+      operationId: CartMerge
+      tags:
+      - Cart
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      description: Distinct variation IDs. Invalid lines roll back the whole merge.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      variation_id:
+                        type: integer
+                      quantity:
+                        type: integer
+                        minimum: 1
+                        maximum: 9999
+                    required:
+                    - variation_id
+                    - quantity
+                  minItems: 1
+                  maxItems: 50
+              required:
+              - items
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /notifications/read-all:
+    patch:
+      operationId: NotificationReadAll
+      tags:
+      - Notification
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+  /notifications/unread-count:
+    get:
+      operationId: NotificationUnreadCount
+      tags:
+      - Notification
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+  /me:
+    get:
+      operationId: ProfileMe
+      tags:
+      - Profile
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  full_name:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      type: string
+  /addresses:
+    get:
+      operationId: AddressIndex
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: per_page
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          headers:
+            X-Total:
+              schema:
+                type: integer
+            X-Last-Page:
+              schema:
+                type: integer
+    post:
+      operationId: AddressStore
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                details:
+                  type: string
+                mobile_no:
+                  type: string
+                location:
+                  $ref: '#/components/schemas/Position'
+              required:
+              - name
+              - details
+              - mobile_no
+              - location
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+  /addresses/{address}:
+    get:
+      operationId: AddressShow
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: address
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+    put:
+      operationId: AddressUpdatePut
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: address
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                details:
+                  type: string
+                mobile_no:
+                  type: string
+                location:
+                  $ref: '#/components/schemas/Position'
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+    patch:
+      operationId: AddressUpdate
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: address
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                details:
+                  type: string
+                mobile_no:
+                  type: string
+                location:
+                  $ref: '#/components/schemas/Position'
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+    delete:
+      operationId: AddressDestroy
+      tags:
+      - Address
+      security:
+      - sanctum: []
+      parameters:
+      - in: header
+        name: Accept-Language
+        required: false
+        schema:
+          type: string
+          example: ar-PS,en;q=0.5
+      - in: path
+        name: address
+        required: true
+        schema:
+          type: integer
+      responses:
+        default:
+          $ref: '#/components/responses/Error'
+        '204':
+          description: No content
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+          format: uuid
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    Position:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        images:
+          type: array
+          items:
+            type: string
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        product_code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        category_id:
+          type: integer
+        vendor_id:
+          type: integer
+        currency:
+          type: string
+        vendor_name:
+          type: string
+          nullable: true
+        category_name:
+          type: string
+          nullable: true
+        min_price:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+          nullable: true
+        max_price:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+          nullable: true
+        in_stock:
+          type: boolean
+        is_favorited:
+          type: boolean
+        images:
+          type: array
+          items:
+            type: string
+        blurhash:
+          type: string
+          nullable: true
+        variations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variation'
+    Variation:
+      type: object
+      properties:
+        id:
+          type: integer
+        price:
+          type: number
+        price_decimal:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        quantity:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        attributes:
+          type: array
+          items:
+            type: object
+            properties:
+              type_id:
+                type: integer
+              type:
+                type: string
+              value_id:
+                type: integer
+              value:
+                type: string
+    Vendor:
+      type: object
+      properties:
+        id:
+          type: integer
+        company_name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        logo:
+          type: string
+          nullable: true
+        starting_time:
+          type: string
+          nullable: true
+        closing_time:
+          type: string
+          nullable: true
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        mobile_no:
+          type: string
+        email:
+          type: string
+          nullable: true
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          items:
+            type: string
+    Cart:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        vendor_id:
+          type: integer
+          nullable: true
+        currency:
+          type: string
+        total:
+          type: number
+        total_decimal:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        items:
+          type: array
+          items:
+            type: object
+    Quote:
+      type: object
+      properties:
+        vendor_id:
+          type: integer
+        currency:
+          type: string
+        subtotal:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        delivery_fee:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        discount:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        total:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        items:
+          type: array
+          items:
+            type: object
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        details:
+          type: string
+        mobile_no:
+          type: string
+        location:
+          $ref: '#/components/schemas/Position'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        buyer_id:
+          type: integer
+        seller_id:
+          type: integer
+        driver_id:
+          type: integer
+          nullable: true
+        address_book_id:
+          type: integer
+        location:
+          $ref: '#/components/schemas/Position'
+        total:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        delivery_fee:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        after_discount:
+          type: string
+          pattern: ^-?\d+\.\d{2}$
+        last_status:
+          type: integer
+        order_status:
+          type: string
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        cancellation_reason:
+          type: string
+          nullable: true
+        idempotency_key:
+          type: string
+          nullable: true
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              product_id:
+                type: integer
+              variation_id:
+                type: integer
+              quantity:
+                type: integer
+              price:
+                type: string
+                pattern: ^-?\d+\.\d{2}$
+              total:
+                type: string
+                pattern: ^-?\d+\.\d{2}$
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        data:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+    Tracking:
+      type: object
+      properties:
+        order_id:
+          type: integer
+        order_status:
+          type: string
+        driver_id:
+          type: integer
+          nullable: true
+        driver_location:
+          type: object
+          nullable: true
+          properties:
+            lat:
+              type: number
+            lng:
+              type: number
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+    Promotion:
+      type: object
+      properties:
+        id:
+          type: integer
+        vendor_id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type:
+          type: string
+        value:
+          type: number
+        minimum_total:
+          type: number
+        starting_date:
+          type: string
+        ended_date:
+          type: string
+  responses:
+    Error:
+      description: 401 unauthenticated, 403 forbidden, 404 missing or foreign, 409 conflict, 422 validation,
+        429 throttled, 5xx server or provider failure.
+      headers:
+        Retry-After:
+          schema:
+            type: string
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
