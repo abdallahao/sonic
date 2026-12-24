@@ -1,5 +1,9 @@
 # Sonic backend
 
+## Team & Contributions
+
+- **Abdallah Obaid** ([@abdallahao](https://github.com/abdallahao)) — Backend & Database Architecture (Database schema, migrations, APIs, and system integration).
+- **Sami Abuwhaidy** ([@sami-abuhwaidy](https://github.com/sami-abuhwaidy)) — Frontend & UI/UX Development (Dashboard interfaces, Blade templates, styling, and interactive animations).
 Laravel 13 on PHP 8.4. Install dependencies from `composer.lock` and `requirements-excel.txt`. Enable GD with WebP for image processing. Keep secrets outside the package. The example configuration has no provider credentials.
 
 Run `php vendor/bin/phpunit` from this directory for isolated SQLite tests. MySQL tests require a disposable database named `sonic_test` and a dedicated account of the same name. They recreate the test schema. Never point them at a development or production instance.
